@@ -1,0 +1,24 @@
+# Synthetic counter-example: policy must reject this manifest.
+# - binds a connector that is not in the governed catalog (default-deny)
+# - asks for write scope on a read-only connector
+# - exposes the app publicly without SSO
+# - inlines a secret value
+api_version: idp.dev/v1
+name: shadow-report
+display_name: Shadow Report
+owner: growth-team
+ingress:
+  visibility: public
+sso:
+  enabled: false
+connectors:
+  - name: personal-spreadsheet
+    protocol: rest
+    scopes: [read, write]
+  - name: analytics-warehouse
+    protocol: mcp
+    scopes: [read, write]
+budget:
+  monthly_cap_usd: 40
+env_vars:
+  - API_TOKEN=do-not-do-this

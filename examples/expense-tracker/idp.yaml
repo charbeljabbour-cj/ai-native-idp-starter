@@ -1,0 +1,40 @@
+# Synthetic example: an internal expense approval tracker.
+api_version: idp.dev/v1
+name: expense-tracker
+display_name: Expense Tracker
+description: Submit, review and approve team expense claims.
+owner: finance-ops-team
+runtime: python-3.12
+ingress:
+  visibility: internal
+sso:
+  enabled: true
+  provider: oidc
+  allowed_groups:
+    - finance-approvers
+    - all-staff
+database:
+  isolated: true
+  engine: postgres
+  backup_retention_days: 30
+connectors:
+  - name: erp-ledger
+    protocol: rest
+    scopes: [read]
+  - name: chat-notify
+    protocol: rest
+    scopes: [write]
+  - name: hr-directory
+    protocol: rest
+    scopes: [read]
+schedules:
+  - name: weekly-digest
+    cron: "0 7 * * 1"
+    handler: jobs.digest:send_weekly
+    timeout_seconds: 120
+budget:
+  monthly_cap_usd: 120
+  alert_threshold_pct: 75
+env_vars:
+  - APPROVAL_THRESHOLD_USD
+  - APP_LOG_LEVEL

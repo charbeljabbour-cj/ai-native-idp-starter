@@ -1,0 +1,28 @@
+api_version: idp.dev/v1
+name: leave-planner
+display_name: Leave Planner
+description: Internal business app scaffolded by idp init.
+owner: people-ops
+runtime: python-3.12
+ingress:
+  visibility: internal
+sso:
+  enabled: true
+  provider: oidc
+  allowed_groups:
+  - leave-planner-users
+database:
+  isolated: true
+  engine: postgres
+  backup_retention_days: 14
+connectors:
+- name: docs-search
+  protocol: mcp
+  scopes:
+  - read
+schedules: []
+budget:
+  monthly_cap_usd: 50.0
+  alert_threshold_pct: 80
+env_vars:
+- APP_LOG_LEVEL

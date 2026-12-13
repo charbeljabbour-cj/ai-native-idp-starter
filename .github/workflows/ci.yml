@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Sync dependencies
+        run: uv sync --python ${{ matrix.python-version }} --extra dev
+
+      - name: Lint with ruff
+        run: uv run --python ${{ matrix.python-version }} ruff check src tests
+
+      - name: Check formatting with ruff
+        run: uv run --python ${{ matrix.python-version }} ruff format --check src tests
+
+      - name: Type check with mypy
+        run: uv run --python ${{ matrix.python-version }} mypy src
+
+      - name: Run pytest suite
+        run: uv run --python ${{ matrix.python-version }} pytest -v
+
+      - name: CLI smoke check
+        run: |
+          uv run --python ${{ matrix.python-version }} idp validate examples/expense-tracker/idp.yaml
+          uv run --python ${{ matrix.python-version }} idp deploy examples/expense-tracker/idp.yaml --db /tmp/idp-ci.db --git-sha ci0001
+          uv run --python ${{ matrix.python-version }} idp status expense-tracker --db /tmp/idp-ci.db
+          uv run --python ${{ matrix.python-version }} idp init smoke-app --owner ci-team --dir /tmp/smoke-app
+          uv run --python ${{ matrix.python-version }} idp validate /tmp/smoke-app/idp.yaml --db /tmp/idp-ci.db
+
+      - name: Policy must reject the counter-example
+        run: |
+          set +e
+          uv run --python ${{ matrix.python-version }} idp validate examples/rejected-shadow-connector/idp.yaml --db /tmp/idp-ci.db
+          code=$?
+          set -e
+          test "$code" -eq 1
