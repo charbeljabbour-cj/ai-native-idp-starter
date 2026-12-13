@@ -21,8 +21,8 @@ from idp_starter.store import (
 )
 
 GIT_SHA_PATTERN = re.compile(r"^[A-Za-z0-9._-]{4,64}$")
-DEFAULT_PREVIEW_TTL_HOURS = 72
-MAX_PREVIEW_TTL_HOURS = 168
+DEFAULT_PREVIEW_TTL_HOURS = 24
+MAX_PREVIEW_TTL_HOURS = 72
 
 Clock = Callable[[], datetime]
 

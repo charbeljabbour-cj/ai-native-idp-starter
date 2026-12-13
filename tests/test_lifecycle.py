@@ -165,7 +165,7 @@ def test_preview_ttl_expiry_blocks_promotion(
     [
         ({"pr_number": 0}, "positive integer"),
         ({"ttl_hours": 0}, "TTL"),
-        ({"ttl_hours": 500}, "TTL"),
+        ({"ttl_hours": 73}, "TTL"),
         ({"git_sha": "x"}, "git_sha"),
         ({"branch": "  "}, "Branch"),
         ({"expected_app_name": "other-app"}, "does not match route"),

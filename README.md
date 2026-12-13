@@ -62,7 +62,7 @@ and nothing else changes.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> active: idp preview (TTL 1-168h)
+    [*] --> active: idp preview (TTL 1-72h)
     active --> active: new push to same PR supersedes
     active --> promoted: idp promote (release-manager)
     active --> torn_down: idp teardown
